@@ -1,0 +1,37 @@
+# LASERGRBL OS boot theme: лазерная линия + бегущая искра
+
+Window.SetBackgroundTopColor(0.02, 0.03, 0.08);
+Window.SetBackgroundBottomColor(0.01, 0.02, 0.06);
+
+logo.image = Image("laseros-bg.png");
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetPosition(
+    Window.GetWidth() / 2 - logo.image.GetWidth() / 2,
+    Window.GetHeight() / 2 - logo.image.GetHeight() / 2,
+    -100);
+
+# фон полосы прогресса (зелёная линия) и искра
+bar.image = Image("line.png");
+bar.sprite = Sprite(bar.image);
+bar.sprite.SetPosition(0, 0, -50);
+
+spark.image = Image("spark.png");
+spark.sprite = Sprite(spark.image);
+spark.sprite.SetPosition(0, 0, -40);
+
+bar_len = 320;
+
+fun refresh_callback(status) {
+    w = Window.GetWidth();
+    h = Window.GetHeight();
+    bx = w / 2 - bar_len / 2;
+    by = h / 2 + 46;
+    bar.sprite.SetPosition(bx, by, -50);
+    bar.image = bar.image.Resize(bar_len, 4);
+    bar.sprite = Sprite(bar.image);
+    bar.sprite.SetPosition(bx, by, -50);
+    spark.image = spark.image.Resize(10, 10);
+    spark.sprite.SetPosition(bx + status * bar_len, by - 3, -40);
+}
+
+Plymouth.SetRefreshFunction(refresh_callback);

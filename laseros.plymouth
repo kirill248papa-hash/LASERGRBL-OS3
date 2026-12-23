@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=LASERGRBL OS
+Description=LASERGRBL OS boot theme (laser beam)
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/laseros
+ScriptFile=/usr/share/plymouth/themes/laseros/laseros.script
