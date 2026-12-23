@@ -1,0 +1,13 @@
+[Unit]
+Description=LASERGRBL OS job watcher
+After=multi-user.target
+
+[Service]
+Type=simple
+User=laser
+ExecStart=/usr/bin/python3 /usr/local/bin/laser-watcher.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
