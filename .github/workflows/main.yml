@@ -1,34 +1,47 @@
-name: Build LASERGRBL OS ISO
+name: Build LASERGRBL OS3 ISO
 
 on:
-  workflow_dispatch:
   push:
-    tags: ['v*']
+    branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
-  build:
+  build-iso:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - name: Install build tools
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y debootstrap squashfs-tools xorriso grub-pc-bin mtools dosfstools unzip
+          sudo apt-get install -y \
+            xorriso \
+            mtools \
+            syslinux \
+            syslinux-utils \
+            isolinux \
+            genisoimage \
+            squashfs-tools \
+            debootstrap \
+            build-essential
+
+      - name: Make build script executable
+        run: chmod +x build-iso.sh
 
       - name: Build ISO
-        run: |
-          chmod +x build-iso.sh
-          sudo bash build-iso.sh laseros-core2duo-fixed.zip
+        run: ./build-iso.sh
 
-      - name: Upload artifact
+      - name: Verify ISO exists
+        run: |
+          ls -lh out/
+          test -f out/laseros.iso || (echo "ISO не найден!" && exit 1)
+
+      - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
           name: laseros-iso
-          path: output/*.iso
-
-      - name: Release on tag
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: output/*.iso
+          path: out/laseros.iso
+          if-no-files-found: error
+          retention-days: 7
