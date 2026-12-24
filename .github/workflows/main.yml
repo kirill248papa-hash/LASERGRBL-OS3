@@ -25,23 +25,36 @@ jobs:
             genisoimage \
             squashfs-tools \
             debootstrap \
-            build-essential
+            build-essential \
+            grub-pc-bin \
+            grub-common
 
       - name: Make build script executable
         run: chmod +x build-iso.sh
 
       - name: Build ISO
-        run: ./build-iso.sh
+        run: sudo -E ./build-iso.sh
 
-      - name: Verify ISO exists
+      - name: Find and verify ISO
         run: |
-          ls -lh out/
-          test -f out/laseros.iso || (echo "ISO не найден!" && exit 1)
+          echo "=== Поиск ISO в репозитории ==="
+          find . -name "*.iso" -exec ls -lh {} \;
+          ISO=$(find . -name "*.iso" | head -n 1)
+          if [ -z "$ISO" ]; then
+            echo "ISO не найден! Содержимое каталогов:"
+            ls -la
+            ls -la out/ 2>/dev/null || true
+            ls -la output/ 2>/dev/null || true
+            exit 1
+          fi
+          echo "ISO найден: $ISO"
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
           name: laseros-iso
-          path: out/laseros.iso
+          path: |
+            out/*.iso
+            output/*.iso
           if-no-files-found: error
           retention-days: 7
